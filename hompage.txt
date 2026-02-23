@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>凱薩密碼｜Caesar Cipher</title>
+  <meta name="description" content="凱薩密碼 Caesar Cipher：加密/解密、位移 shift、保留標點與空格。手機也好用。" />
+  <style>
+    :root{
+      color-scheme: light dark;
+      --bg: #0b0f19;
+      --card: rgba(255,255,255,.06);
+      --border: rgba(255,255,255,.14);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.68);
+      --shadow: 0 12px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+    @media (prefers-color-scheme: light){
+      :root{
+        --bg: #f6f7fb;
+        --card: rgba(0,0,0,.04);
+        --border: rgba(0,0,0,.10);
+        --text: rgba(0,0,0,.88);
+        --muted: rgba(0,0,0,.60);
+        --shadow: 0 12px 30px rgba(0,0,0,.10);
+      }
+    }
+    *{ box-sizing: border-box; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", sans-serif;
+      background: radial-gradient(1200px 800px at 10% 0%, rgba(102,132,255,.22), transparent 55%),
+                  radial-gradient(1000px 700px at 100% 10%, rgba(67,233,123,.14), transparent 60%),
+                  var(--bg);
+      color: var(--text);
+    }
+    a{ color: inherit; text-decoration: none; }
+    .container{ max-width: 1080px; margin: 0 auto; padding: 22px; }
+    .nav{
+      display:flex; align-items:center; justify-content:space-between;
+      padding: 10px 0 18px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      font-weight: 760; letter-spacing: .2px;
+    }
+    .logo{
+      width: 34px; height: 34px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(102,132,255,.95), rgba(67,233,123,.75));
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .navlinks{ display:flex; gap:14px; color: var(--muted); font-size: 14px; }
+    .navlinks a{ padding: 8px 10px; border-radius: 10px; border: 1px solid transparent; }
+    .navlinks a:hover{ border-color: var(--border); background: var(--card); color: var(--text); }
+
+    .hero{
+      display:grid; grid-template-columns: 1.05fr .95fr; gap: 18px;
+      align-items: start;
+      padding: 18px 0 10px;
+    }
+    @media (max-width: 920px){
+      .hero{ grid-template-columns: 1fr; }
+    }
+    .headline{
+      padding: 6px 0;
+    }
+    .kicker{
+      display:inline-flex; align-items:center; gap:8px;
+      font-size: 13px; color: var(--muted);
+      padding: 8px 10px; border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      backdrop-filter: blur(8px);
+    }
+    .kdot{ width: 8px; height: 8px; border-radius: 99px; background: rgba(67,233,123,.9); }
+    h1{
+      margin: 14px 0 10px;
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1.12;
+      letter-spacing: -.5px;
+    }
+    .sub{
+      margin: 0 0 16px;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 15px;
+      max-width: 55ch;
+    }
+    .cta{
+      display:flex; gap:10px; flex-wrap: wrap; align-items:center;
+      margin-top: 12px;
+    }
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center; gap:8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      cursor:pointer;
+      font-size: 14px;
+      user-select:none;
+    }
+    .btn.primary{
+      border-color: transparent;
+      background: linear-gradient(135deg, rgba(102,132,255,.92), rgba(67,233,123,.68));
+      color: #081018;
+      font-weight: 700;
+    }
+    .btn:hover{ filter: brightness(1.06); }
+    .hint{
+      font-size: 12px; color: var(--muted);
+    }
+
+    .card{
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.05);
+      backdrop-filter: blur(10px);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .cardheader{
+      padding: 14px 14px 10px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      display:flex; align-items:center; justify-content:space-between;
+      gap: 10px;
+    }
+    .cardtitle{
+      font-weight: 720;
+      letter-spacing: .2px;
+    }
+    .badge{
+      font-size: 12px; color: var(--muted);
+      padding: 6px 10px; border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,.06);
+    }
+    .cardbody{ padding: 14px; }
+    .grid2{ display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 640px){ .grid2{ grid-template-columns: 1fr; } }
+
+    label{ display:block; font-size: 12px; color: var(--muted); margin: 0 0 6px; }
+    textarea, input, select{
+      width:100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,.08);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    @media (prefers-color-scheme: light){
+      textarea, input, select{ background: rgba(255,255,255,.55); }
+    }
+    textarea{ min-height: 128px; resize: vertical; }
+    .row{
+      display:flex; gap: 10px; flex-wrap: wrap; align-items:center;
+      margin-top: 10px;
+    }
+    .row .btn{ flex: 0 0 auto; }
+    .toast{ font-size: 12px; color: var(--muted); margin-left: auto; }
+
+    .section{
+      margin-top: 18px;
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 920px){ .section{ grid-template-columns: 1fr; } }
+    .feature{
+      padding: 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.04);
+    }
+    .ftitle{ font-weight: 700; margin: 0 0 6px; }
+    .fdesc{ margin:0; color: var(--muted); line-height: 1.55; font-size: 14px; }
+
+    .footer{
+      padding: 18px 0 26px;
+      color: var(--muted);
+      font-size: 12px;
+      display:flex; justify-content:space-between; flex-wrap: wrap; gap: 10px;
+      border-top: 1px solid rgba(255,255,255,.10);
+      margin-top: 22px;
+    }
+    .mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header class="nav">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>凱薩密碼</div>
+      </div>
+      <nav class="navlinks">
+        <a href="#demo">立即試算</a>
+        <a href="#how">原理</a>
+        <a href="#about">說明</a>
+      </nav>
+    </header>
+
+    <main class="hero">
+      <section class="headline">
+        <div class="kicker"><span class="kdot"></span>手機可用・保留空格標點・支援正負位移</div>
+        <h1>用最直覺的方式<br/>理解「位移加密」</h1>
+        <p class="sub">
+          凱薩密碼（Caesar Cipher）是一種最經典的替換式密碼：把英文字母在 26 格圓環上平移固定步數。
+          這個頁面同時提供加密與解密，並保留大小寫、空格與標點。
+        </p>
+        <div class="cta">
+          <a class="btn primary" href="#demo">開始加密 / 解密</a>
+          <button class="btn" id="fillExampleBtn" type="button">填入範例</button>
+          <span class="hint">提示：解密 = shift 取負數（或切到「解密」模式）。</span>
+        </div>
+      </section>
+
+      <section class="card" id="demo" aria-label="demo card">
+        <div class="cardheader">
+          <div class="cardtitle">立即試算</div>
+          <div class="badge">ASCII 版本｜A–Z / a–z</div>
+        </div>
+        <div class="cardbody">
+          <div class="grid2">
+            <div>
+              <label for="mode">模式</label>
+              <select id="mode">
+                <option value="encrypt">加密</option>
+                <option value="decrypt">解密</option>
+              </select>
+            </div>
+            <div>
+              <label for="shift">位移 shift（可為負數）</label>
+              <input id="shift" type="number" value="3" step="1" />
+            </div>
+          </div>
+
+          <div class="grid2" style="margin-top:12px;">
+            <div>
+              <label for="inputText">輸入</label>
+              <textarea id="inputText" placeholder="例如：HELLO! world"></textarea>
+            </div>
+            <div>
+              <label for="outputText">輸出（可複製）</label>
+              <textarea id="outputText" class="mono" readonly placeholder="結果會顯示在這裡"></textarea>
+            </div>
+          </div>
+
+          <div class="row">
+            <button class="btn primary" id="runBtn" type="button">執行</button>
+            <button class="btn" id="swapBtn" type="button">把輸出當作新輸入</button>
+            <button class="btn" id="copyBtn" type="button">複製輸出</button>
+            <button class="btn" id="clearBtn" type="button">清空</button>
+            <span class="toast" id="toast"></span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <section class="section" id="how">
+      <div class="feature">
+        <p class="ftitle">原理：26 格圓環</p>
+        <p class="fdesc">
+          把 A–Z 想成一個圓：Z 後面接回 A。位移就是在圓環上走步數，
+          用 <span class="mono">% 26</span> 把結果安全地落在 0–25。
+        </p>
+      </div>
+      <div class="feature">
+        <p class="ftitle">為何容易破解</p>
+        <p class="fdesc">
+          只有 26 種位移可能，暴力試 26 次就能還原；適合教學理解，
+          不適合作為真正安全的加密方案。
+        </p>
+      </div>
+      <div class="feature" id="about">
+        <p class="ftitle">支援：大小寫 & 符號保留</p>
+        <p class="fdesc">
+          本頁只平移英文 A–Z / a–z；空格、標點與其他字元原樣保留，
+          方便在訊息中直接使用。
+        </p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>© <span id="year"></span> Caesar Cipher Demo</div>
+      <div>提示：要做成手機 App（PWA），可再加 manifest + service worker。</div>
+    </footer>
+  </div>
+
+  <script>
+    // Caesar（保留大小寫；非英文字母原樣保留）
+    function caesar(text, shift){
+      const s = ((Number(shift) % 26) + 26) % 26; // normalize 0..25
+      let out = "";
+      for (const ch of text){
+        const code = ch.charCodeAt(0);
+
+        // A-Z
+        if (code >= 65 && code <= 90){
+          const idx = code - 65;
+          out += String.fromCharCode(65 + ((idx + s) % 26));
+          continue;
+        }
+        // a-z
+        if (code >= 97 && code <= 122){
+          const idx = code - 97;
+          out += String.fromCharCode(97 + ((idx + s) % 26));
+          continue;
+        }
+        out += ch;
+      }
+      return out;
+    }
+
+    const modeEl = document.getElementById("mode");
+    const shiftEl = document.getElementById("shift");
+    const inputEl = document.getElementById("inputText");
+    const outputEl = document.getElementById("outputText");
+    const toastEl = document.getElementById("toast");
+
+    function toast(msg){
+      toastEl.textContent = msg || "";
+      if (!msg) return;
+      setTimeout(() => toastEl.textContent = "", 1600);
+    }
+
+    function run(){
+      const mode = modeEl.value;
+      const shift = Number(shiftEl.value || 0);
+      const effectiveShift = (mode === "decrypt") ? -shift : shift;
+      outputEl.value = caesar(inputEl.value || "", effectiveShift);
+      toast("");
+    }
+
+    document.getElementById("runBtn").addEventListener("click", run);
+    document.getElementById("swapBtn").addEventListener("click", () => {
+      inputEl.value = outputEl.value;
+      outputEl.value = "";
+      toast("已把輸出搬回輸入");
+    });
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      inputEl.value = "";
+      outputEl.value = "";
+      toast("已清空");
+    });
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      try{
+        await navigator.clipboard.writeText(outputEl.value || "");
+        toast("已複製");
+      }catch{
+        toast("複製失敗（瀏覽器限制）");
+      }
+    });
+
+    document.getElementById("fillExampleBtn").addEventListener("click", () => {
+      modeEl.value = "encrypt";
+      shiftEl.value = 3;
+      inputEl.value = "HELLO! world";
+      run();
+      toast("已填入範例");
+    });
+
+    // 即時更新（你想要更像首頁、不要即時，也可以刪掉）
+    inputEl.addEventListener("input", run);
+    shiftEl.addEventListener("input", run);
+    modeEl.addEventListener("change", run);
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
